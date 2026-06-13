@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Георгий Пухаев · ML Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--bg-rise:#0e0e16;--bg-card:#101019;
+  --line:rgba(255,255,255,0.07);--line-strong:rgba(255,255,255,0.13);
+  --accent:#00d084;--accent-soft:rgba(0,208,132,0.14);--accent-glow:rgba(0,208,132,0.35);
+  --text:#f3f4f6;--text-dim:#9598a6;--text-faint:#5d6070;
+  --display:'Unbounded',system-ui,sans-serif;
+  --sans:'Manrope',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --maxw:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(1200px 800px at 75% -10%,rgba(0,208,132,0.07),transparent 60%),
+    radial-gradient(900px 700px at 5% 100%,rgba(0,208,132,0.05),transparent 55%);
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 32px;}
+
+/* CURSOR */
+#cursor-glow{position:fixed;top:0;left:0;z-index:1;pointer-events:none;width:520px;height:520px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(0,208,132,0.13),rgba(0,208,132,0.04) 40%,transparent 70%);opacity:0;transition:opacity .6s ease;mix-blend-mode:screen;will-change:transform;}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 32px;background:rgba(10,10,15,0);backdrop-filter:blur(0px);border-bottom:1px solid transparent;transform:translateY(-100%);transition:transform .5s cubic-bezier(.22,1,.36,1),background .5s ease,backdrop-filter .5s ease,border-color .5s ease;}
+.nav.show{transform:translateY(0);background:rgba(10,10,15,0.6);backdrop-filter:blur(16px) saturate(160%);border-bottom:1px solid var(--line);}
+.nav-brand{display:flex;align-items:center;gap:11px;font-family:var(--mono);font-size:13px;letter-spacing:.5px;}
+.nav-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent-glow);}
+.nav-links{display:flex;gap:26px;font-size:13.5px;color:var(--text-dim);}
+.nav-links a{position:relative;transition:color .25s;padding:4px 0;}
+.nav-links a:hover{color:var(--text);}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:-3px;width:0;height:1px;background:var(--accent);transition:width .3s ease;}
+.nav-links a:hover::after{width:100%;}
+.nav-links a.active{color:var(--accent);}
+.nav-links a.active::after{width:100%;}
+@media(max-width:720px){.nav-links{gap:14px;font-size:12px;}}
+
+/* HERO */
+.hero{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:120px 0 80px;overflow:hidden;}
+.hero-inner{position:relative;z-index:2;}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:13px;margin-bottom:30px;}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--accent);box-shadow:0 0 8px var(--accent-glow);}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(48px,9vw,128px);line-height:0.95;letter-spacing:-0.035em;margin-bottom:30px;}
+.hero h1 .line{display:block;overflow:hidden;}
+.reveal-word{display:inline-block;transform:translateY(110%);opacity:0;animation:wordUp .9s cubic-bezier(.16,1,.3,1) forwards;}
+@keyframes wordUp{to{transform:translateY(0);opacity:1;}}
+.hero-sub{font-size:clamp(17px,1.6vw,21px);color:var(--text-dim);max-width:54ch;margin-bottom:38px;opacity:0;animation:fadeUp 1s ease forwards;animation-delay:.85s;}
+.hero-sub b{color:var(--text);font-weight:600;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:14px;opacity:0;animation:fadeUp 1s ease forwards;animation-delay:1s;}
+.chip-link{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;padding:11px 18px;border:1px solid var(--line-strong);border-radius:999px;color:var(--text-dim);transition:color .25s,border-color .25s,background .25s,transform .25s;}
+.chip-link svg{width:15px;height:15px;}
+.chip-link:hover{color:var(--text);border-color:var(--accent);background:var(--accent-soft);transform:translateY(-2px);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.scroll-cue{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-faint);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2;opacity:0;animation:fadeUp 1s ease forwards;animation-delay:1.4s;}
+.scroll-cue .bar{width:1px;height:42px;background:linear-gradient(var(--accent),transparent);animation:cueMove 1.8s ease-in-out infinite;}
+@keyframes cueMove{0%,100%{opacity:.3;transform:scaleY(.6);}50%{opacity:1;transform:scaleY(1);}}
+.particles{position:absolute;inset:0;z-index:1;pointer-events:none;}
+.particle{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:var(--accent);opacity:0;animation:floatUp linear infinite;}
+@keyframes floatUp{0%{transform:translateY(0) translateX(0);opacity:0;}10%{opacity:.55;}90%{opacity:.4;}100%{transform:translateY(-105vh) translateX(var(--drift,0));opacity:0;}}
+
+/* TABS */
+.page{display:none;}.page.active{display:block;}
+
+/* SECTION PRIMITIVES */
+section{position:relative;z-index:1;padding:110px 0;}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:13px;margin-bottom:22px;}
+.kicker::before{content:"";width:24px;height:1px;background:var(--accent);}
+.h2{font-family:var(--display);font-weight:700;font-size:clamp(30px,4.6vw,56px);letter-spacing:-0.03em;line-height:1.02;}
+.reveal{opacity:0;transform:translateY(42px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1);}
+.reveal.in{opacity:1;transform:none;}
+.reveal.d1{transition-delay:.08s;}.reveal.d2{transition-delay:.16s;}.reveal.d3{transition-delay:.24s;}.reveal.d4{transition-delay:.32s;}.reveal.d5{transition-delay:.40s;}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none;}.reveal-word{animation:none;transform:none;opacity:1;}}
+.anim-off .reveal{opacity:1!important;transform:none!important;transition:none!important;}
+.anim-off .reveal-word{animation:none!important;transform:none!important;opacity:1!important;}
+.anim-off .hero-sub,.anim-off .hero-meta,.anim-off .scroll-cue{animation:none!important;opacity:1!important;transform:none!important;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.stat{padding:46px 30px;border-left:1px solid var(--line);}
+.stat:first-child{border-left:none;}
+.stat .num{font-family:var(--display);font-weight:700;font-size:clamp(38px,5vw,68px);line-height:1;letter-spacing:-0.04em;color:var(--text);}
+.stat .num .suffix{color:var(--accent);}
+.stat .label{font-family:var(--mono);font-size:12.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);margin-top:14px;}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr);}.stat:nth-child(3){border-left:none;}.stat:nth-child(n+3){border-top:1px solid var(--line);}}
+
+/* EXPERIENCE */
+.section-head{margin-bottom:62px;max-width:62ch;}
+.section-head .lede{color:var(--text-dim);font-size:18px;margin-top:20px;}
+.xp{display:grid;grid-template-columns:200px 1fr;gap:40px;padding:42px 0;border-top:1px solid var(--line);}
+.xp:last-child{border-bottom:1px solid var(--line);}
+.xp-when{font-family:var(--mono);font-size:13px;color:var(--text-faint);letter-spacing:.5px;}
+.xp-when .now{display:inline-flex;align-items:center;gap:7px;color:var(--accent);margin-top:10px;}
+.xp-when .now::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent-glow);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.xp-role{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px;}
+.xp-role h3{font-family:var(--display);font-weight:600;font-size:clamp(22px,2.6vw,30px);letter-spacing:-0.02em;}
+.xp-role .at{font-family:var(--mono);font-size:13px;color:var(--accent);padding:3px 11px;border:1px solid var(--accent-soft);border-radius:999px;background:var(--accent-soft);}
+.xp-sub{color:var(--text-dim);font-size:15px;margin-bottom:22px;}
+.xp-points{list-style:none;display:flex;flex-direction:column;gap:13px;}
+.xp-points li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;color:var(--text);font-size:15.5px;}
+.xp-points li .metric{font-family:var(--mono);font-size:13px;color:var(--accent);white-space:nowrap;padding-top:1px;min-width:74px;}
+.xp-points li span.txt{color:var(--text-dim);}
+@media(max-width:720px){.xp{grid-template-columns:1fr;gap:18px;}.xp-points li{grid-template-columns:1fr;gap:4px;}}
+
+/* PROJECTS — cards */
+.proj-filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:40px;}
+.flt{font-family:var(--mono);font-size:12.5px;padding:8px 16px;border-radius:999px;border:1px solid var(--line-strong);color:var(--text-dim);background:transparent;cursor:pointer;transition:all .25s;}
+.flt:hover,.flt.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft);}
+.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:900px){.proj-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.proj-grid{grid-template-columns:1fr;}}
+.card{position:relative;background:var(--bg-card);border-radius:18px;padding:28px 26px 24px;overflow:hidden;transition:transform .4s cubic-bezier(.16,1,.3,1),background .4s;display:flex;flex-direction:column;cursor:default;}
+.card:hover{transform:translateY(-5px);background:#12121d;}
+.card-frame{position:absolute;inset:0;border-radius:18px;border:1px solid var(--line);pointer-events:none;}
+.card-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
+.card-svg rect{fill:none;stroke:var(--accent);stroke-width:1.4;rx:18;stroke-dasharray:var(--peri,1200);stroke-dashoffset:var(--peri,1200);transition:stroke-dashoffset .9s cubic-bezier(.16,1,.3,1);filter:drop-shadow(0 0 5px var(--accent-glow));}
+.card:hover .card-svg rect{stroke-dashoffset:0;}
+.card-idx{font-family:var(--mono);font-size:11.5px;color:var(--text-faint);letter-spacing:1px;}
+.card-cat{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(0,208,132,0.2);border-radius:5px;padding:2px 9px;margin-top:6px;}
+.card h3{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:-0.02em;margin:12px 0 8px;}
+.card p{color:var(--text-dim);font-size:14px;flex:1;line-height:1.65;}
+.card-stack{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px;}
+.card-stack span{font-family:var(--mono);font-size:11px;color:var(--text-faint);background:rgba(255,255,255,0.04);border-radius:4px;padding:2px 7px;}
+.card-metric{margin-top:14px;display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:13px;color:var(--accent);}
+.card-metric .arrow{transition:transform .3s;}
+.card:hover .card-metric .arrow{transform:translateX(4px);}
+.card.hidden{display:none;}
+
+/* SKILLS */
+.skill-group{padding:34px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:230px 1fr;gap:34px;}
+.skill-group:last-child{border-bottom:1px solid var(--line);}
+.skill-group .cat{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:-0.01em;}
+.skill-group .cat small{display:block;font-family:var(--mono);font-size:12px;color:var(--text-faint);letter-spacing:1px;margin-top:8px;text-transform:uppercase;}
+.chips{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;}
+.chip{position:relative;overflow:hidden;font-family:var(--mono);font-size:13px;padding:8px 15px;border-radius:8px;border:1px solid var(--line-strong);color:var(--text);background:var(--bg-rise);transition:border-color .3s,color .3s;cursor:default;}
+.chip:hover{border-color:var(--accent);color:var(--accent);}
+.chip::before{content:"";position:absolute;top:0;left:-120%;width:80%;height:100%;background:linear-gradient(105deg,transparent,rgba(0,208,132,0.28),transparent);transition:none;}
+.chip:hover::before{animation:sweep .85s ease;}
+@keyframes sweep{from{left:-120%;}to{left:140%;}}
+.chip.hi{border-color:rgba(0,208,132,0.35);color:var(--accent);}
+@media(max-width:720px){.skill-group{grid-template-columns:1fr;gap:16px;}}
+
+/* CONTACT */
+.contact{padding:120px 0 90px;text-align:center;}
+.contact .h2{margin-bottom:18px;}
+.contact .big-mail{display:inline-block;font-family:var(--display);font-weight:700;font-size:clamp(22px,4vw,56px);letter-spacing:-0.03em;background:linear-gradient(180deg,var(--text),var(--text-dim));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin:30px 0 40px;transition:opacity .3s;word-break:break-word;}
+.contact .big-mail:hover{opacity:.75;}
+.contact-links{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;}
+.footer{padding:34px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;color:var(--text-faint);font-family:var(--mono);font-size:12.5px;}
+.footer .em{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<div id="cursor-glow"></div>
+
+<nav class="nav" id="nav">
+  <div class="nav-brand"><span class="nav-dot"></span> Г. Пухаев</div>
+  <div class="nav-links">
+    <a href="#" onclick="switchPage('main');return false;" id="nl-main">Главная</a>
+    <a href="#" onclick="switchPage('projects');return false;" id="nl-projects">Проекты</a>
+    <a href="#" onclick="switchPage('main');document.getElementById('skills').scrollIntoView({behavior:'smooth'});return false;">Навыки</a>
+    <a href="#" onclick="switchPage('main');document.getElementById('contact').scrollIntoView({behavior:'smooth'});return false;">Контакты</a>
+  </div>
+</nav>
+
+<!-- ======================================================
+     PAGE: MAIN
+     ====================================================== -->
+<div class="page active" id="page-main">
+
+<header class="hero">
+  <div class="particles" id="particles"></div>
+  <div class="wrap hero-inner">
+    <div class="eyebrow">ML Engineer · Middle</div>
+    <h1>
+      <span class="line"><span class="reveal-word">Георгий</span></span>
+      <span class="line"><span class="reveal-word">Пухаев</span></span>
+    </h1>
+    <p class="hero-sub">
+      Строю <b>LLM/RAG-системы</b>, <b>AI-агентов</b> и <b>Computer Vision</b> в продакшне.
+      Опыт от прототипа до деплоя под нагрузкой. <b>Москва · Гибрид</b>.
+    </p>
+    <div class="hero-meta">
+      <a class="chip-link" href="mailto:dvorfchihunperdun@gmail.com">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        dvorfchihunperdun@gmail.com
+      </a>
+      <a class="chip-link" href="https://github.com/MrPukhaevGeor" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.7 0 0 .84-.27 2.75 1.05a9.34 9.34 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.02 10.02 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+        github.com/MrPukhaevGeor
+      </a>
+      <a class="chip-link" href="https://t.me/Geor_Pukh" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.94 4.6 18.7 19.86c-.24 1.08-.88 1.35-1.79.84l-4.93-3.63-2.38 2.29c-.26.26-.48.48-.99.48l.35-5.02 9.13-8.25c.4-.35-.09-.55-.61-.2L6.2 13.05l-4.86-1.52c-1.06-.33-1.08-1.06.22-1.57l19-7.32c.88-.33 1.65.2 1.38 1.96Z"/></svg>
+        t.me/Geor_Pukh
+      </a>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Scroll</span><span class="bar"></span></div>
+</header>
+
+<!-- STATS -->
+<section style="padding-top:40px;">
+  <div class="wrap">
+    <div class="stats reveal">
+      <div class="stat"><div class="num"><span class="count" data-to="20">0</span><span class="suffix">+</span></div><div class="label">проектов</div></div>
+      <div class="stat"><div class="num"><span class="count" data-to="5">0</span><span class="suffix">/5</span></div><div class="label">рейтинг</div></div>
+      <div class="stat"><div class="num"><span class="count" data-to="4">0</span><span class="suffix"> года</span></div><div class="label">в ML</div></div>
+      <div class="stat"><div class="num"><span class="count" data-to="60">0</span><span class="suffix">%</span></div><div class="label">автоматизировано агентами</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Опыт</div>
+      <div class="h2">Где я строил ML-продукты</div>
+      <p class="lede">Production-системы, LLM-пайплайны и AI-агенты — от архитектуры до деплоя.</p>
+    </div>
+
+    <article class="xp reveal">
+      <div class="xp-when">Янв 2026 — Июн 2026<span class="now">недавно</span></div>
+      <div class="xp-body">
+        <div class="xp-role"><h3>Сбер</h3><span class="at">ML Engineer</span></div>
+        <div class="xp-sub">RAG, AI-агенты и инференс под нагрузкой · GigaChat ecosystem</div>
+        <ul class="xp-points">
+          <li><span class="metric">+14 п.п.</span><span class="txt">RAG-пайплайн на GigaChat — рост релевантности ответов на eval-наборе</span></li>
+          <li><span class="metric">60%</span><span class="txt">обращений автоматизированы AI-агентами с function calling (~1.5k req/day)</span></li>
+          <li><span class="metric">−30%</span><span class="txt">стоимость инференса после оптимизации кэширования и сжатия контекста</span></li>
+          <li><span class="metric">&lt;1.2с</span><span class="txt">latency p95 в продакшене после оптимизации пайплайна</span></li>
+          <li><span class="metric">A/B</span><span class="txt">систематические eval-наборы и метрики — точность ассистента росла каждый релиз</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="xp reveal">
+      <div class="xp-when">Фев 2022 — Дек 2025</div>
+      <div class="xp-body">
+        <div class="xp-role"><h3>Независимая разработка</h3><span class="at">ML Engineer</span></div>
+        <div class="xp-sub">Коммерческие ML-проекты: CV, NLP, time series, MLOps — от прототипа до деплоя</div>
+        <ul class="xp-points">
+          <li><span class="metric">20+</span><span class="txt">реализованных проектов с рейтингом 5/5 — детекция, сегментация, прогнозирование, дашборды</span></li>
+          <li><span class="metric">0.87</span><span class="txt">mAP@0.5 детектора объектов на YOLO (v5/v8/v11) для ритейла</span></li>
+          <li><span class="metric">90%</span><span class="txt">заказчиков возвращались; 3 проекта переросли в долгосрочное партнёрство</span></li>
+          <li><span class="metric">CI/CD</span><span class="txt">GitHub Actions + Docker + автотесты — сквозные пайплайны доставки ML-моделей</span></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- FEATURED PROJECTS (3 cards on main) -->
+<section id="featured-projects">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Избранные проекты</div>
+      <div class="h2">Ключевые работы</div>
+    </div>
+    <div class="proj-grid" style="grid-template-columns:repeat(3,1fr);">
+
+      <article class="card reveal">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">01 · LLM / RAG</span>
+        <h3>Enterprise RAG</h3>
+        <p>Корпоративный ассистент на GigaChat: retrieval + reranking поверх базы знаний. Доменная адаптация, промпт-инжиниринг, eval-фреймворк.</p>
+        <div class="card-stack"><span>GigaChat</span><span>LangChain</span><span>FAISS</span><span>FastAPI</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> релевантность +14 п.п.</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d1">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">02 · Computer Vision</span>
+        <h3>Defect Detection</h3>
+        <p>Семантическая сегментация дефектов на производстве. UNet++ с TTA и multi-scale inference, деплой через Docker + FastAPI с health-checks.</p>
+        <div class="card-stack"><span>PyTorch</span><span>UNet++</span><span>Albumentations</span><span>W&amp;B</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> IoU +11%</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d2">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">03 · AI Agents</span>
+        <h3>Orchestrated Agents</h3>
+        <p>Мультиагентная система с function calling и оркестрацией инструментов. Автоматизация обработки типовых обращений без участия человека.</p>
+        <div class="card-stack"><span>LangChain</span><span>GigaChat</span><span>FastAPI</span><span>Redis</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> 60% автоматизировано</span>
+        <span class="card-frame"></span>
+      </article>
+
+    </div>
+    <div style="text-align:center;margin-top:44px;" class="reveal">
+      <button onclick="switchPage('projects')" style="font-family:var(--mono);font-size:13.5px;padding:14px 32px;border-radius:999px;border:1px solid var(--line-strong);color:var(--text-dim);background:transparent;cursor:pointer;transition:all .3s;" onmouseover="this.style.color='var(--accent)';this.style.borderColor='var(--accent)';this.style.background='var(--accent-soft)';" onmouseout="this.style.color='var(--text-dim)';this.style.borderColor='var(--line-strong)';this.style.background='transparent';">
+        Все проекты (20+) ↗
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Навыки</div>
+      <div class="h2">Технологический стек</div>
+    </div>
+
+    <div class="skill-group reveal">
+      <div class="cat">LLM / GenAI<small>generative ai</small></div>
+      <div class="chips">
+        <span class="chip hi">GigaChat</span><span class="chip hi">RAG</span><span class="chip hi">AI Agents</span>
+        <span class="chip">LangChain</span><span class="chip">LangGraph</span><span class="chip">OpenAI API</span>
+        <span class="chip">FAISS</span><span class="chip">ChromaDB</span><span class="chip">Weaviate</span>
+        <span class="chip">Hugging Face</span><span class="chip">PEFT / LoRA</span><span class="chip">fine-tuning</span>
+        <span class="chip">prompt engineering</span><span class="chip">function calling</span><span class="chip">ReAct</span>
+        <span class="chip">Sentence-Transformers</span><span class="chip">reranking</span>
+      </div>
+    </div>
+
+    <div class="skill-group reveal">
+      <div class="cat">ML / DL<small>machine learning</small></div>
+      <div class="chips">
+        <span class="chip hi">PyTorch</span><span class="chip hi">TensorFlow</span>
+        <span class="chip">Keras</span><span class="chip">Scikit-learn</span>
+        <span class="chip">XGBoost</span><span class="chip">LightGBM</span><span class="chip">CatBoost</span>
+        <span class="chip">LSTM</span><span class="chip">Transformer</span><span class="chip">ViT</span>
+        <span class="chip">EfficientNet</span><span class="chip">ResNet</span>
+        <span class="chip">Optuna</span><span class="chip">feature engineering</span>
+        <span class="chip">Prophet</span><span class="chip">statsmodels</span>
+      </div>
+    </div>
+
+    <div class="skill-group reveal">
+      <div class="cat">Computer Vision<small>cv & perception</small></div>
+      <div class="chips">
+        <span class="chip hi">YOLO (v5–v11)</span><span class="chip hi">OpenCV</span>
+        <span class="chip">Detectron2</span><span class="chip">MMDetection</span>
+        <span class="chip">Albumentations</span><span class="chip">Timm</span>
+        <span class="chip">UNet / UNet++</span><span class="chip">Segment Anything</span>
+        <span class="chip">TTA</span><span class="chip">ONNX Runtime</span>
+        <span class="chip">torchvision</span><span class="chip">PIL / Pillow</span>
+      </div>
+    </div>
+
+    <div class="skill-group reveal">
+      <div class="cat">Data & Analytics<small>data science</small></div>
+      <div class="chips">
+        <span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">SciPy</span>
+        <span class="chip">SQL</span><span class="chip">PostgreSQL</span><span class="chip">ClickHouse</span>
+        <span class="chip">Plotly</span><span class="chip">Seaborn</span><span class="chip">Matplotlib</span>
+        <span class="chip">Streamlit</span><span class="chip">Dash</span>
+        <span class="chip">PySpark</span><span class="chip">DVC</span>
+      </div>
+    </div>
+
+    <div class="skill-group reveal">
+      <div class="cat">MLOps & Infra<small>devops for ml</small></div>
+      <div class="chips">
+        <span class="chip hi">Docker</span><span class="chip hi">FastAPI</span>
+        <span class="chip">MLflow</span><span class="chip">Weights &amp; Biases</span>
+        <span class="chip">TensorBoard</span><span class="chip">ONNX</span>
+        <span class="chip">GitHub Actions</span><span class="chip">CI/CD</span>
+        <span class="chip">Git</span><span class="chip">Nginx</span>
+        <span class="chip">Redis</span><span class="chip">Celery</span>
+        <span class="chip">Prometheus</span><span class="chip">Grafana</span>
+        <span class="chip">Kubernetes (basic)</span><span class="chip">Linux</span>
+      </div>
+    </div>
+
+    <div class="skill-group reveal">
+      <div class="cat">Languages<small>programming</small></div>
+      <div class="chips">
+        <span class="chip hi">Python</span><span class="chip">Bash</span>
+        <span class="chip">SQL</span><span class="chip">JavaScript (basic)</span>
+        <span class="chip">Русский — native</span><span class="chip">English — B1</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="kicker reveal" style="justify-content:center;">Контакты</div>
+    <div class="h2 reveal">Давайте поработаем вместе</div>
+    <a class="big-mail reveal" href="mailto:dvorfchihunperdun@gmail.com">dvorfchihunperdun@gmail.com</a>
+    <div class="contact-links reveal">
+      <a class="chip-link" href="https://github.com/MrPukhaevGeor" target="_blank" rel="noopener">GitHub</a>
+      <a class="chip-link" href="https://t.me/Geor_Pukh" target="_blank" rel="noopener">Telegram</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer wrap">
+  <span>Георгий Пухаев — ML Engineer</span>
+  <span>Москва · <span class="em">Гибрид</span> · 2026</span>
+</footer>
+
+</div><!-- /page-main -->
+
+<!-- ======================================================
+     PAGE: PROJECTS
+     ====================================================== -->
+<div class="page" id="page-projects">
+
+<section style="padding-top:160px;padding-bottom:60px;">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Все проекты</div>
+      <div class="h2">20+ реализованных работ</div>
+      <p class="lede" style="margin-top:20px;color:var(--text-dim);font-size:17px;">LLM, Computer Vision, Time Series, MLOps — от исследования до продакшна.</p>
+    </div>
+
+    <!-- filters -->
+    <div class="proj-filters reveal">
+      <button class="flt on" data-f="all">Все</button>
+      <button class="flt" data-f="llm">LLM / GenAI</button>
+      <button class="flt" data-f="cv">Computer Vision</button>
+      <button class="flt" data-f="ts">Time Series</button>
+      <button class="flt" data-f="mlops">MLOps</button>
+      <button class="flt" data-f="data">Data &amp; Analytics</button>
+    </div>
+
+    <div class="proj-grid" id="all-cards">
+
+      <article class="card reveal" data-cat="llm">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">01</span><span class="card-cat">LLM / RAG</span>
+        <h3>Enterprise RAG Assistant</h3>
+        <p>Корпоративный ассистент на GigaChat: retrieval + reranking, доменная адаптация, промпт-инжиниринг, eval-фреймворк. Деплой в Сбере.</p>
+        <div class="card-stack"><span>GigaChat</span><span>LangChain</span><span>FAISS</span><span>FastAPI</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> релевантность +14 п.п.</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d1" data-cat="llm">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">02</span><span class="card-cat">AI Agents</span>
+        <h3>Multi-Tool AI Agent</h3>
+        <p>Мультиагентная система с function calling и оркестрацией инструментов (поиск, БД, API). Автоматизация 60% обращений без оператора.</p>
+        <div class="card-stack"><span>LangGraph</span><span>GigaChat</span><span>Redis</span><span>FastAPI</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> 1.5k req/day</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d2" data-cat="llm">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">03</span><span class="card-cat">LLM / RAG</span>
+        <h3>Doc Q&A Pipeline</h3>
+        <p>Пайплайн вопрос-ответ по PDF-документации: чанкование, векторный индекс, reranking, ответы с цитатами источников.</p>
+        <div class="card-stack"><span>LangChain</span><span>FAISS</span><span>Sentence-Transformers</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> latency &lt;1с</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal" data-cat="llm">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">04</span><span class="card-cat">LLM / Fine-tuning</span>
+        <h3>Domain Fine-tune</h3>
+        <p>LoRA fine-tuning языковой модели на корпусе предметной области. Оценка качества через BLEU, ROUGE и человеческую разметку.</p>
+        <div class="card-stack"><span>Hugging Face</span><span>PEFT</span><span>LoRA</span><span>W&amp;B</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> ROUGE +22%</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d1" data-cat="cv">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">05</span><span class="card-cat">Computer Vision</span>
+        <h3>Industrial Defect Detection</h3>
+        <p>Семантическая сегментация дефектов поверхности. UNet++ с TTA и multi-scale inference. Docker + FastAPI с health-checks.</p>
+        <div class="card-stack"><span>PyTorch</span><span>UNet++</span><span>Albumentations</span><span>W&amp;B</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> IoU +11%</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d2" data-cat="cv">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">06</span><span class="card-cat">Computer Vision</span>
+        <h3>Retail Object Detector</h3>
+        <p>Детекция товаров на полках для ритейл-клиента. Production-ready пайплайн на YOLO (v5/v8/v11) с ONNX-экспортом для инференса на edge.</p>
+        <div class="card-stack"><span>YOLO (v5–v11)</span><span>OpenCV</span><span>ONNX</span><span>FastAPI</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> mAP@0.5 = 0.87</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal" data-cat="cv">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">07</span><span class="card-cat">Computer Vision</span>
+        <h3>UAV Tracking System</h3>
+        <p>Отслеживание БПЛА на видеопотоке: детекция + трекинг + классификация класса объекта. Публикация по результатам работы (eLIBRARY SPIN 2895-0110).</p>
+        <div class="card-stack"><span>YOLO (v8/v11)</span><span>DeepSORT</span><span>OpenCV</span><span>PyTorch</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> научная публикация</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d1" data-cat="cv">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">08</span><span class="card-cat">Computer Vision</span>
+        <h3>Medical Image Classifier</h3>
+        <p>Классификация медицинских снимков: сравнение ResNet / EfficientNet / ViT. Аугментации, балансировка классов, GRAD-CAM визуализация.</p>
+        <div class="card-stack"><span>PyTorch</span><span>Timm</span><span>Albumentations</span><span>MLflow</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> accuracy 92%</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d2" data-cat="cv">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">09</span><span class="card-cat">Computer Vision</span>
+        <h3>Pose Estimation Pipeline</h3>
+        <p>Оценка поз людей в реальном времени для анализа активности. Оптимизация под низкую latency с ONNX Runtime.</p>
+        <div class="card-stack"><span>MediaPipe</span><span>OpenCV</span><span>ONNX Runtime</span><span>FastAPI</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> 30+ FPS real-time</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal" data-cat="ts">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">10</span><span class="card-cat">Time Series</span>
+        <h3>IoT Load Forecasting</h3>
+        <p>Прогнозирование нагрузки по телеметрии IoT-датчиков. Гибрид LSTM+Attention против Prophet и классических методов.</p>
+        <div class="card-stack"><span>TensorFlow</span><span>LSTM</span><span>Prophet</span><span>MLflow</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> MAE −18%</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d1" data-cat="ts">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">11</span><span class="card-cat">Time Series</span>
+        <h3>Anomaly Detection (TS)</h3>
+        <p>Обнаружение аномалий в производственной телеметрии. Unsupervised LSTM Autoencoder + пороговый алерт в реальном времени.</p>
+        <div class="card-stack"><span>PyTorch</span><span>LSTM AE</span><span>Kafka</span><span>Grafana</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> F1 = 0.91</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d2" data-cat="ts">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">12</span><span class="card-cat">Time Series</span>
+        <h3>Demand Forecasting</h3>
+        <p>Прогноз спроса для e-commerce: ensemble XGBoost + LightGBM с feature engineering на основе лаговых признаков и скользящих агрегатов.</p>
+        <div class="card-stack"><span>XGBoost</span><span>LightGBM</span><span>Optuna</span><span>Pandas</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> MAPE −24%</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal" data-cat="ts">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">13</span><span class="card-cat">Time Series</span>
+        <h3>Churn Prediction</h3>
+        <p>Предсказание оттока клиентов для телеком-компании. Feature importance, SHAP-объяснения, интеграция через REST API.</p>
+        <div class="card-stack"><span>CatBoost</span><span>SHAP</span><span>Scikit-learn</span><span>FastAPI</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> ROC-AUC 0.89</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d1" data-cat="mlops">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">14</span><span class="card-cat">MLOps</span>
+        <h3>ML Platform Bootstrap</h3>
+        <p>Сквозной ML-пайплайн: версионирование данных (DVC), трекинг экспериментов (MLflow), контейнеризация, CI/CD через GitHub Actions.</p>
+        <div class="card-stack"><span>MLflow</span><span>DVC</span><span>Docker</span><span>GitHub Actions</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> zero manual deploy</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d2" data-cat="mlops">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">15</span><span class="card-cat">MLOps</span>
+        <h3>Inference Optimizer</h3>
+        <p>Оптимизация инференса через ONNX-квантование и кэширование эмбеддингов. Снижение latency p95 и стоимости запросов к LLM API.</p>
+        <div class="card-stack"><span>ONNX</span><span>TensorRT</span><span>Redis</span><span>FastAPI</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> x2.3 ускорение</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal" data-cat="mlops">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">16</span><span class="card-cat">MLOps</span>
+        <h3>Model Monitoring System</h3>
+        <p>Система мониторинга дрейфа данных и деградации модели. Алерты через Grafana + Prometheus, авто-ретрейн при превышении порогов.</p>
+        <div class="card-stack"><span>Prometheus</span><span>Grafana</span><span>Evidently</span><span>Celery</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> drift detection</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d1" data-cat="data">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">17</span><span class="card-cat">Data Analytics</span>
+        <h3>Business Metrics Dashboard</h3>
+        <p>Интерактивные дашборды для бизнес-метрик (GMV, LTV, конверсии, воронки). Автоматическое обновление из PostgreSQL.</p>
+        <div class="card-stack"><span>Plotly</span><span>Dash</span><span>PostgreSQL</span><span>Pandas</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> real-time BI</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d2" data-cat="data">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">18</span><span class="card-cat">Data Analytics</span>
+        <h3>Price Optimization Engine</h3>
+        <p>Динамическое ценообразование для маркетплейса: анализ конкурентов, прайс-эластичность, A/B тест стратегий.</p>
+        <div class="card-stack"><span>Pandas</span><span>Scikit-learn</span><span>ClickHouse</span><span>Streamlit</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> маржа +8%</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal" data-cat="data">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">19</span><span class="card-cat">NLP</span>
+        <h3>Review Sentiment Analyzer</h3>
+        <p>Анализ тональности отзывов на маркетплейсе: BERT-based классификатор с аспектным анализом и визуализацией трендов.</p>
+        <div class="card-stack"><span>Hugging Face</span><span>PyTorch</span><span>FastAPI</span><span>Streamlit</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> accuracy 93%</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d1" data-cat="cv">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">20</span><span class="card-cat">Computer Vision</span>
+        <h3>Face Verification System</h3>
+        <p>Верификация личности по фото для KYC-процесса: детекция, выравнивание, face embedding + косинусное сходство.</p>
+        <div class="card-stack"><span>InsightFace</span><span>OpenCV</span><span>FastAPI</span><span>PostgreSQL</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> FAR &lt;0.01%</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal d2" data-cat="mlops">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">21</span><span class="card-cat">MLOps</span>
+        <h3>A/B Testing Framework</h3>
+        <p>Фреймворк для A/B-тестирования ML-моделей: shadow mode, canary deploy, автоматический откат при деградации метрик.</p>
+        <div class="card-stack"><span>FastAPI</span><span>Redis</span><span>Prometheus</span><span>Docker</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> safe rollout</span>
+        <span class="card-frame"></span>
+      </article>
+
+      <article class="card reveal" data-cat="llm">
+        <svg class="card-svg" preserveAspectRatio="none"><rect x="0.7" y="0.7" rx="18"/></svg>
+        <span class="card-idx">22</span><span class="card-cat">LLM / Tools</span>
+        <h3>Code Review Assistant</h3>
+        <p>AI-ассистент для код-ревью: интеграция с GitLab API, анализ диффа, генерация комментариев и предложений по улучшению.</p>
+        <div class="card-stack"><span>LangChain</span><span>OpenAI API</span><span>GitLab API</span><span>FastAPI</span></div>
+        <span class="card-metric"><span class="arrow">↗</span> review time −40%</span>
+        <span class="card-frame"></span>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<footer class="footer wrap" style="position:relative;z-index:1;">
+  <span>Георгий Пухаев — ML Engineer</span>
+  <span>Москва · <span class="em">Гибрид</span> · 2026</span>
+</footer>
+
+</div><!-- /page-projects -->
+
+<script>
+/* PAGE SWITCH */
+function switchPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  window.scrollTo(0,0);
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('nl-'+id)?.classList.add('active');
+  setTimeout(()=>{ initReveal(); sizeCardStrokes(); },50);
+}
+
+/* HERO WORDS */
+document.querySelectorAll('.reveal-word').forEach((w,i)=>{w.style.animationDelay=(0.15+i*0.13)+'s';});
+
+/* ANIM-OFF FALLBACK */
+(function(){
+  const t0=document.timeline.currentTime||0;
+  setTimeout(()=>{
+    const t1=document.timeline.currentTime||0;
+    if(t1-t0<1){
+      document.documentElement.classList.add('anim-off');
+      document.querySelectorAll('.count').forEach(el=>{
+        const to=parseFloat(el.dataset.to);
+        el.textContent=(to%1!==0)?to.toFixed(1):to.toFixed(0);
+      });
+    }
+  },350);
+})();
+
+/* CURSOR GLOW */
+(function(){
+  const glow=document.getElementById('cursor-glow');
+  let tx=window.innerWidth/2,ty=window.innerHeight/2,cx=tx,cy=ty,visible=false;
+  window.addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;if(!visible){glow.style.opacity='1';visible=true;}});
+  window.addEventListener('mouseleave',()=>{glow.style.opacity='0';visible=false;});
+  (function tick(){cx+=(tx-cx)*.12;cy+=(ty-cy)*.12;glow.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;requestAnimationFrame(tick);})();
+})();
+
+/* NAVBAR */
+(function(){
+  const nav=document.getElementById('nav');
+  const onScroll=()=>nav.classList.toggle('show',window.scrollY>60);
+  window.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+})();
+
+/* PARTICLES */
+(function(){
+  const host=document.getElementById('particles');
+  if(!host)return;
+  for(let i=0;i<26;i++){
+    const p=document.createElement('span');p.className='particle';
+    const size=2+Math.random()*3;
+    p.style.left=Math.random()*100+'%';
+    p.style.width=p.style.height=size+'px';
+    p.style.setProperty('--drift',(Math.random()*120-60)+'px');
+    p.style.animationDuration=(10+Math.random()*14)+'s';
+    p.style.animationDelay=(-Math.random()*20)+'s';
+    host.appendChild(p);
+  }
+})();
+
+/* SVG CARD STROKES */
+function sizeCardStrokes(){
+  document.querySelectorAll('.card').forEach(card=>{
+    const rect=card.querySelector('.card-svg rect');
+    if(!rect)return;
+    const w=card.clientWidth,h=card.clientHeight,r=18;
+    rect.setAttribute('width',(w-1.4).toFixed(1));
+    rect.setAttribute('height',(h-1.4).toFixed(1));
+    rect.setAttribute('rx',r);
+    try{const len=Math.ceil(rect.getTotalLength());rect.style.setProperty('--peri',len);}catch(e){}
+  });
+}
+window.addEventListener('load',sizeCardStrokes);
+window.addEventListener('resize',sizeCardStrokes);
+sizeCardStrokes();
+
+/* SCROLL REVEALS */
+function initReveal(){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:0.12,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));
+}
+initReveal();
+
+/* COUNT-UP */
+(function(){
+  const ease=t=>1-Math.pow(1-t,3);
+  function run(el){
+    const to=parseFloat(el.dataset.to),dur=1400,start=performance.now();
+    const dec=(to%1!==0)?1:0;
+    (function frame(now){
+      const t=Math.min((now-start)/dur,1);
+      el.textContent=(to*ease(t)).toFixed(dec);
+      if(t<1)requestAnimationFrame(frame);else el.textContent=to.toFixed(dec);
+    })(start);
+  }
+  const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){run(e.target);io.unobserve(e.target);}});},{threshold:0.6});
+  document.querySelectorAll('.count').forEach(el=>io.observe(el));
+})();
+
+/* PROJECT FILTERS */
+document.querySelectorAll('.flt').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.flt').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    const f=btn.dataset.f;
+    document.querySelectorAll('#all-cards .card').forEach(c=>{
+      const show=f==='all'||c.dataset.cat===f;
+      c.classList.toggle('hidden',!show);
+    });
+    setTimeout(()=>{sizeCardStrokes();initReveal();},50);
+  });
+});
+</script>
+</body>
+</html>
